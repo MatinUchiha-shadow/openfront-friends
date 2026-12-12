@@ -692,7 +692,10 @@ export class EngineConfig extends Config {
         case Difficulty.Hard:
           return 25_000; // Like humans
         case Difficulty.Impossible:
+        case Difficulty.Insane:
           return 31_250;
+        case Difficulty.Insane:
+          return 62_500;
         default:
           assertNever(this._gameConfig.difficulty);
       }

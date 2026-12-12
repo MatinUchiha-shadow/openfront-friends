@@ -31,6 +31,7 @@ const SAVE_UP_HORIZON_MINUTES: Record<Difficulty, number> = {
   [Difficulty.Medium]: Infinity,
   [Difficulty.Hard]: 5,
   [Difficulty.Impossible]: 6,
+  [Difficulty.Insane]: 10,
 };
 
 /** Whether `target` gold is close enough to save up for, given the nation's current income. */
@@ -177,6 +178,8 @@ function runawayLeadFactor(difficulty: Difficulty): number | null {
       return 4;
     case Difficulty.Impossible:
       return 3;
+    case Difficulty.Insane:
+      return 2;
     default:
       assertNever(difficulty);
   }
@@ -215,6 +218,7 @@ const RUNAWAY_NUKE_LEAD: Record<Difficulty, number | null> = {
   [Difficulty.Medium]: 0.3,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.1,
+  [Difficulty.Insane]: 0.05,
 };
 
 /** The runaway leader, if it isn't us or a friend and is far enough ahead of us to nuke. */

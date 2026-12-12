@@ -59,6 +59,7 @@ const CRUSH_TARGET_TROOP_SHARE: Partial<Record<Difficulty, number>> = {
   [Difficulty.Medium]: 0.05,
   [Difficulty.Hard]: 0.1,
   [Difficulty.Impossible]: 0.15,
+  [Difficulty.Insane]: 0.3,
 };
 
 /** Such an attack sends this many times the most troops such an enemy may have */
@@ -69,6 +70,7 @@ const IDLE_SPAWN_GRACE_SECONDS: Partial<Record<Difficulty, number>> = {
   [Difficulty.Medium]: 6,
   [Difficulty.Hard]: 4,
   [Difficulty.Impossible]: 2,
+  [Difficulty.Insane]: 1,
 };
 
 /** Seconds after spawn until which we watch for such enemies */
@@ -81,6 +83,7 @@ const MAX_PILE_ON_ATTACKERS = 2;
 const RICH_TARGET_HYDROS: Partial<Record<Difficulty, number>> = {
   [Difficulty.Hard]: 2,
   [Difficulty.Impossible]: 1,
+  [Difficulty.Insane]: 0.5,
 };
 
 /** Most troops and land, as a share of ours, a rich enemy may have for us to go after it */
@@ -391,7 +394,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
     // Hard & Impossible: answer attacks right away, even below the reserve and trigger ratios
     if (
       (difficulty === Difficulty.Hard ||
-        difficulty === Difficulty.Impossible) &&
+        difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
       this.retaliate()
     ) {
       return;
@@ -451,14 +455,19 @@ export class NationAttackBehavior extends AiAttackBehavior {
       const landFront = borderingEnemies.some((enemy) =>
         this.bordersByLand(enemy),
       );
-      if (difficulty === Difficulty.Impossible && landFront) {
+      if (
+        (difficulty === Difficulty.Impossible ||
+          difficulty === Difficulty.Insane) &&
+        landFront
+      ) {
         groups = [
           borderingEnemies,
           this.overseasTargets(borderingEnemies).sort(byTroops),
         ];
       } else if (
         (difficulty === Difficulty.Hard ||
-          difficulty === Difficulty.Impossible) &&
+          difficulty === Difficulty.Impossible ||
+          difficulty === Difficulty.Insane) &&
         !landFront
       ) {
         groups = [
@@ -619,6 +628,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         // prettier-ignore
         return [bots, assist, betray, nuked, traitor, afk, hated, veryWeak, rich, juicy, victim, crown, weakest, island, donate];
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         // prettier-ignore
         return [bots, veryWeak, betray, assist, victim, crown, traitor, rich, juicy, afk, nuked, hated, weakest, island, donate];
       default:
@@ -650,7 +660,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
     const { difficulty } = this.game.config().gameConfig();
     if (
       (difficulty === Difficulty.Hard ||
-        difficulty === Difficulty.Impossible) &&
+        difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
       this.isFFA() &&
       this.player.sharesBorderWith(attacker)
     ) {
@@ -670,6 +681,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         return this.random.chance(2);
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return true;
       default:
         assertNever(difficulty);
@@ -742,7 +754,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
     const { difficulty } = this.game.config().gameConfig();
     if (
       difficulty === Difficulty.Hard ||
-      difficulty === Difficulty.Impossible
+      difficulty === Difficulty.Impossible ||
+      difficulty === Difficulty.Insane
     ) {
       return leader;
     }
@@ -871,7 +884,9 @@ export class NationAttackBehavior extends AiAttackBehavior {
   private annexesBots(): boolean {
     const { difficulty } = this.game.config().gameConfig();
     return (
-      difficulty === Difficulty.Hard || difficulty === Difficulty.Impossible
+      difficulty === Difficulty.Hard ||
+      difficulty === Difficulty.Impossible ||
+      difficulty === Difficulty.Insane
     );
   }
 
@@ -898,7 +913,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
       case Difficulty.Hard:
         return 3;
       // On impossible difficulty, attack as much bots as possible in parallel
-      case Difficulty.Impossible: {
+      case Difficulty.Impossible:
+      case Difficulty.Insane: {
         return 100;
       }
       default:
@@ -1229,7 +1245,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
     const { difficulty } = this.game.config().gameConfig();
     return (
       (difficulty === Difficulty.Hard ||
-        difficulty === Difficulty.Impossible) &&
+        difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
       troops < target.troops() * 0.2
     );
   }
@@ -1271,6 +1288,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         retainFraction = 0.75;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         retainFraction = 0.9;
         break;
       default:
@@ -1392,7 +1410,9 @@ export class NationAttackBehavior extends AiAttackBehavior {
   private landsBeachheads(): boolean {
     const { difficulty } = this.game.config().gameConfig();
     return (
-      difficulty === Difficulty.Hard || difficulty === Difficulty.Impossible
+      difficulty === Difficulty.Hard ||
+      difficulty === Difficulty.Impossible ||
+      difficulty === Difficulty.Insane
     );
   }
 
@@ -1619,6 +1639,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
       case Difficulty.Hard:
         return 300;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return 500;
       default:
         assertNever(difficulty);
@@ -1699,7 +1720,8 @@ export class NationAttackBehavior extends AiAttackBehavior {
         return troops;
       }
       case Difficulty.Hard:
-      case Difficulty.Impossible: {
+      case Difficulty.Impossible:
+      case Difficulty.Insane: {
         // Top up what already attacks the bot, or wait until we can send it all
         const troops =
           this.botAttackTroopsNeeded(target) * 1.3 -
@@ -1724,7 +1746,11 @@ export class NationAttackBehavior extends AiAttackBehavior {
     const terrains: TerrainType[] = [];
     const box = bot.largestClusterBoundingBox;
     const { difficulty } = this.game.config().gameConfig();
-    if (difficulty === Difficulty.Impossible && box) {
+    if (
+      (difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
+      box
+    ) {
       const width = box.max.x - box.min.x + 1;
       const height = box.max.y - box.min.y + 1;
       for (let i = 0; i < 6; i++) {
@@ -1817,6 +1843,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         }
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         // Impossible nations always try to donate
         break;
       default:

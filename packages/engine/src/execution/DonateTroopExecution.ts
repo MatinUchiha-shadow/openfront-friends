@@ -124,9 +124,15 @@ export class DonateTroopsExecution implements Execution {
         );
       // ~14.3k - ~20k troops (for 100k troops)
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return this.random.nextInt(
           recipientMaxTroops / 7,
           recipientMaxTroops / 5,
+        );
+      case Difficulty.Insane:
+        return this.random.nextInt(
+          recipientMaxTroops / 5,
+          recipientMaxTroops / 3,
         );
       default:
         assertNever(difficulty);

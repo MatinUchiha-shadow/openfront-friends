@@ -358,6 +358,7 @@ export class SinglePlayerModal extends BaseModal {
       [Difficulty.Medium]: 0,
       [Difficulty.Hard]: 0,
       [Difficulty.Impossible]: 0,
+      [Difficulty.Insane]: 0,
     };
     // Until eligibility is loaded, count nothing — otherwise the overview would
     // briefly include wins on non-eligible maps before the manifests resolve.

@@ -12,6 +12,7 @@ export const MEDAL_ORDER: readonly Difficulty[] = [
   Difficulty.Medium,
   Difficulty.Hard,
   Difficulty.Impossible,
+  Difficulty.Insane,
 ];
 
 const MEDAL_COLORS: Record<Difficulty, string> = {
@@ -19,6 +20,7 @@ const MEDAL_COLORS: Record<Difficulty, string> = {
   [Difficulty.Medium]: "var(--medal-medium)",
   [Difficulty.Hard]: "var(--medal-hard)",
   [Difficulty.Impossible]: "var(--medal-impossible)",
+  [Difficulty.Insane]: "var(--medal-impossible)",
 };
 
 /**

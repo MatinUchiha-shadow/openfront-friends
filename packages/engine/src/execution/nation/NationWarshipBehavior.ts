@@ -290,7 +290,9 @@ export class NationWarshipBehavior {
     if (
       (difficulty === Difficulty.Medium && this.random.nextInt(0, 100) < 15) ||
       (difficulty === Difficulty.Hard && this.random.nextInt(0, 100) < 50) ||
-      (difficulty === Difficulty.Impossible && this.random.nextInt(0, 100) < 80)
+      ((difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
+        this.random.nextInt(0, 100) < 80)
     ) {
       const canBuild = this.player.canBuild(UnitType.Warship, tile);
       // Stopping an invasion may dip into the gold kept for nukes
@@ -325,6 +327,7 @@ export class NationWarshipBehavior {
         wanted = fleet;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         wanted = fleet + 1;
         break;
       default:

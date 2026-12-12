@@ -12,6 +12,7 @@ export const DIFFICULTY_TROOP_PERCENT: Record<Difficulty, number> = {
   [Difficulty.Medium]: 75,
   [Difficulty.Hard]: 100,
   [Difficulty.Impossible]: 125,
+  [Difficulty.Insane]: 250,
 };
 
 /** Difficulties that public games are hosted on (see MapPlaylist). */

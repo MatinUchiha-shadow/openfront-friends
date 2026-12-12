@@ -317,6 +317,7 @@ export class NationStructurePlacement {
         randomChance = 75;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         randomChance = 100;
         break;
       default:
@@ -513,7 +514,9 @@ export class NationStructurePlacement {
 
     const { difficulty } = game.config().gameConfig();
     const weightByLevel =
-      difficulty === Difficulty.Hard || difficulty === Difficulty.Impossible;
+      difficulty === Difficulty.Hard ||
+      difficulty === Difficulty.Impossible ||
+      difficulty === Difficulty.Insane;
     const coveredBySam = (tile: TileRef) =>
       otherUnits.some(
         (sam) =>

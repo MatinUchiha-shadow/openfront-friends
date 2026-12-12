@@ -193,7 +193,8 @@ export class NationAllianceBehavior {
     const { difficulty } = this.game.config().gameConfig();
     if (
       difficulty !== Difficulty.Hard &&
-      difficulty !== Difficulty.Impossible
+      difficulty !== Difficulty.Impossible &&
+      difficulty !== Difficulty.Insane
     ) {
       return false;
     }
@@ -208,6 +209,8 @@ export class NationAllianceBehavior {
 
     if (difficulty === Difficulty.Hard) {
       return otherPlayerAlliances >= totalPlayers * 0.5;
+    } else if (difficulty === Difficulty.Insane) {
+      return otherPlayerAlliances >= totalPlayers * 0.15;
     } else {
       return otherPlayerAlliances >= totalPlayers * 0.25;
     }
@@ -221,7 +224,8 @@ export class NationAllianceBehavior {
     const { difficulty } = this.game.config().gameConfig();
     return (
       (difficulty === Difficulty.Hard ||
-        difficulty === Difficulty.Impossible) &&
+        difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
       findLandLeader(this.game) === otherPlayer
     );
   }
@@ -236,6 +240,7 @@ export class NationAllianceBehavior {
       case Difficulty.Hard:
         return this.random.chance(40); // 2.5% chance to be confused on hard
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return false; // No confusion on impossible
       default:
         assertNever(difficulty);
@@ -265,6 +270,7 @@ export class NationAllianceBehavior {
           this.random.nextInt(0, 100) >= 50
         );
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         // On impossible, accept 30% in the first minute
         return (
           this.game.ticks() < 600 + spawnTicks &&
@@ -291,7 +297,8 @@ export class NationAllianceBehavior {
           this.game.config().maxTroops(otherPlayer) >
             this.game.config().maxTroops(this.player) * 2
         );
-      case Difficulty.Impossible: {
+      case Difficulty.Impossible:
+      case Difficulty.Insane: {
         // On impossible we check for multiple factors and try to not mess with stronger players (we want to steamroll over weaklings)
         const otherHasMoreTroops =
           otherPlayer.troops() > this.player.troops() * 1.5;
@@ -323,6 +330,7 @@ export class NationAllianceBehavior {
       case Difficulty.Hard:
         return this.random.nextInt(0, 100) < 75; // 75% chance to reject on hard
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return true; // 100% chance to reject on impossible
       default:
         assertNever(difficulty);
@@ -337,7 +345,8 @@ export class NationAllianceBehavior {
       case Difficulty.Medium:
         return this.player.alliances().length >= this.random.nextInt(4, 6);
       case Difficulty.Hard:
-      case Difficulty.Impossible: {
+      case Difficulty.Impossible:
+      case Difficulty.Insane: {
         // On hard and impossible we try to not ally with all our neighbors (If we have 2+ neighbors)
         const borderingPlayers = this.player
           .nearby()
@@ -375,6 +384,7 @@ export class NationAllianceBehavior {
           this.random.nextInt(0, 100) >= 17
         );
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return (
           this.player.relation(otherPlayer) === Relation.Friendly &&
           this.random.nextInt(0, 100) >= 33
@@ -392,12 +402,14 @@ export class NationAllianceBehavior {
       [Difficulty.Medium]: [70, 80],
       [Difficulty.Hard]: [75, 85],
       [Difficulty.Impossible]: [80, 90],
+      [Difficulty.Insane]: [80, 90],
     } as const;
     const tilePercentRangeByDifficulty = {
       [Difficulty.Easy]: [70, 80],
       [Difficulty.Medium]: [80, 90],
       [Difficulty.Hard]: [85, 95],
       [Difficulty.Impossible]: [90, 100],
+      [Difficulty.Insane]: [90, 100],
     } as const;
 
     const troopRange = troopPercentRangeByDifficulty[difficulty];
@@ -441,7 +453,8 @@ export class NationAllianceBehavior {
     // Betray our juiciest ally (e.g. a MIRVed one), if it's safe to do so (everybody around us is weak)
     if (
       (difficulty === Difficulty.Hard ||
-        difficulty === Difficulty.Impossible) &&
+        difficulty === Difficulty.Impossible ||
+        difficulty === Difficulty.Insane) &&
       juiciestAlly === otherPlayer &&
       this.isSafeToBetray(otherPlayer, borderingFriends, borderingEnemies)
     ) {

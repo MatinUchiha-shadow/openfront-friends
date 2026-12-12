@@ -1244,6 +1244,7 @@ const RecentByDifficultySchema = z.object({
   [Difficulty.Medium]: PlayerRecentStatsSchema.optional(),
   [Difficulty.Hard]: PlayerRecentStatsSchema.optional(),
   [Difficulty.Impossible]: PlayerRecentStatsSchema.optional(),
+  [Difficulty.Insane]: PlayerRecentStatsSchema.optional(),
 });
 
 const RecentGameTypeStatsSchema = RecentByDifficultySchema.extend({

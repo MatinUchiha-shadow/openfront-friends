@@ -446,7 +446,11 @@ export abstract class AiAttackBehavior {
         count = 2;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         count = 4;
+        break;
+      case Difficulty.Insane:
+        count = 6;
         break;
       default:
         assertNever(difficulty);

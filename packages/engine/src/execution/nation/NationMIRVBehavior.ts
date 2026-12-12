@@ -38,6 +38,7 @@ const MIN_MIRV_LEAK_SHARE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.1,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.25,
+  [Difficulty.Insane]: 0.15,
 };
 
 /** Least land a MIRV target needs, as a share of what the hydrogen bombs its price buys would blast, keyed by difficulty */
@@ -46,6 +47,7 @@ const MIN_MIRV_TARGET_LAND_SHARE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.1,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.2,
+  [Difficulty.Insane]: 0.2,
 };
 
 /** MirvExecution's warhead cap, and the target land per warhead its spacing works out to */
@@ -61,6 +63,7 @@ const VICTORY_DENIAL_THRESHOLD_PERCENT: Record<Difficulty, number> = {
   [Difficulty.Medium]: 60,
   [Difficulty.Hard]: 50,
   [Difficulty.Impossible]: 35,
+  [Difficulty.Insane]: 25,
 };
 
 /** Hard & Impossible MIRV a bordering rival with at least this share of their land, ahead of a land attack */
@@ -258,6 +261,7 @@ export class NationMIRVBehavior {
       case Difficulty.Hard:
         return 8;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
         return 16; // Rarely hesitates
       default:
         assertNever(difficulty);

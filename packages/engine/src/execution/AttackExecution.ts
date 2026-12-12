@@ -221,6 +221,8 @@ export class AttackExecution implements Execution {
         relationChange = -80;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Insane:
+      case Difficulty.Insane:
         relationChange = -100;
         break;
       default:
@@ -468,12 +470,10 @@ export class AttackExecution implements Execution {
   }
 
   private handleDeadDefender() {
-    if (
-      !(
-        this.target.isPlayer() &&
-        this.target.numTilesOwned() < INSTANT_CONQUEST_TILES
-      )
-    ) {
+    if (!(
+      this.target.isPlayer() &&
+      this.target.numTilesOwned() < INSTANT_CONQUEST_TILES
+    )) {
       return;
     }
     const target: Player = this.target;

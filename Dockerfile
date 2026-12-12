@@ -14,7 +14,7 @@ COPY packages/engine-api/package.json ./packages/engine-api/
 COPY packages/engine-lib/package.json ./packages/engine-lib/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/zbin/package.json ./packages/zbin/
-RUN --mount=type=cache,target=/root/.npm \
+RUN --mount=type=cache,id=npm-build,target=/root/.npm \
     npm ci --ignore-scripts
 
 # Copy only what's needed for build
@@ -47,7 +47,7 @@ COPY packages/engine-api/package.json ./packages/engine-api/
 COPY packages/engine-lib/package.json ./packages/engine-lib/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/zbin/package.json ./packages/zbin/
-RUN --mount=type=cache,target=/root/.npm \
+RUN --mount=type=cache,id=npm-prod,target=/root/.npm \
     npm ci --omit=dev --ignore-scripts
 
 # Final production image

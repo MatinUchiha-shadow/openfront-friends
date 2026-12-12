@@ -83,7 +83,7 @@ const MAX_PILE_ON_ATTACKERS = 2;
 const RICH_TARGET_HYDROS: Partial<Record<Difficulty, number>> = {
   [Difficulty.Hard]: 2,
   [Difficulty.Impossible]: 1,
-  [Difficulty.Insane]: 0.5,
+  [Difficulty.Insane]: 1,
 };
 
 /** Most troops and land, as a share of ours, a rich enemy may have for us to go after it */

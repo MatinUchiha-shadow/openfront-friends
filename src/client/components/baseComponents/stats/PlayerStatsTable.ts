@@ -21,9 +21,10 @@ const BUILDING_ORDER = {
   defp: 4,
   silo: 5,
   saml: 6,
-  powr: 7,
-  brks: 8,
-  acdm: 9,
+  empd: 7,
+  powr: 8,
+  brks: 9,
+  acdm: 10,
 } as const satisfies Record<
   Exclude<(typeof otherUnits)[number], "wshp">,
   number
@@ -47,6 +48,7 @@ const UNIT_LABEL_KEYS = {
   brks: "unit_type.barracks",
   acdm: "unit_type.academy",
   saml: "unit_type.sam_launcher",
+  empd: "unit_type.emp_defense",
   silo: "unit_type.missile_silo",
   wshp: "unit_type.warship",
   abomb: "unit_type.atom_bomb",

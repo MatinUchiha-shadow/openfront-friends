@@ -894,7 +894,8 @@ export class BuildPreviewController implements Controller {
 
   private resolveGhostRangeRadius(u: BuildableUnit): number {
     switch (u.type) {
-      case UnitType.SAMLauncher: {
+      case UnitType.SAMLauncher:
+      case UnitType.EMPDefense: {
         const level = this.resolveGhostRangeLevel(u) ?? 1;
         return this.game.config().samRange(level);
       }
@@ -1517,6 +1518,7 @@ export class BuildPreviewController implements Controller {
   ): number | undefined {
     if (
       buildableUnit.type !== UnitType.SAMLauncher &&
+      buildableUnit.type !== UnitType.EMPDefense &&
       buildableUnit.type !== UnitType.Power
     ) {
       return undefined;

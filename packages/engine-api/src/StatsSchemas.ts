@@ -46,6 +46,7 @@ export const otherUnits = [
   "wshp",
   "silo",
   "saml",
+  "empd",
   "fact",
   "powr",
   "brks",
@@ -59,6 +60,7 @@ export type OtherUnitType =
   | UnitType.MissileSilo
   | UnitType.Port
   | UnitType.SAMLauncher
+  | UnitType.EMPDefense
   | UnitType.Warship
   | UnitType.Factory
   | UnitType.Power
@@ -71,6 +73,7 @@ export const unitTypeToOtherUnit = {
   [UnitType.MissileSilo]: "silo",
   [UnitType.Port]: "port",
   [UnitType.SAMLauncher]: "saml",
+  [UnitType.EMPDefense]: "empd",
   [UnitType.Warship]: "wshp",
   [UnitType.Factory]: "fact",
   [UnitType.Power]: "powr",

@@ -67,7 +67,10 @@ export class SAMMissileExecution implements Execution {
       UnitType.HydrogenBomb,
       UnitType.MIRVWarhead,
     ];
-    if (this.ownerUnit.level() >= this.mg.config().samEmpInterceptLevel()) {
+    if (
+      this.ownerUnit.type() === UnitType.EMPDefense ||
+      this.ownerUnit.level() >= this.mg.config().samEmpInterceptLevel()
+    ) {
       nukesWhitelist.push(UnitType.EMPBomb);
     }
     if (

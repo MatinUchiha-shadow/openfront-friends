@@ -220,7 +220,8 @@ export class UnitView implements UnitLike {
     let readiness = missilesReady / maxMissiles;
 
     const cooldownDuration =
-      this.state.unitType === UnitType.SAMLauncher
+      (this.state.unitType === UnitType.SAMLauncher ||
+        this.state.unitType === UnitType.EMPDefense)
         ? this.gameView.config().SAMCooldown()
         : this.gameView.config().SiloCooldown();
 

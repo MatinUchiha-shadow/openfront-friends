@@ -390,6 +390,11 @@ export class EngineConfig extends Config {
           (numUnits: number) => Math.min(3_000_000, (numUnits + 1) * 1_500_000),
           UnitType.SAMLauncher,
         );
+      case UnitType.EMPDefense:
+        return this.costWrapper(
+          (numUnits: number) => Math.min(6_000_000, (numUnits + 1) * 2_000_000),
+          UnitType.EMPDefense,
+        );
       case UnitType.City:
         return this.costWrapper(
           (numUnits: number) => Math.min(1_000_000, pow2(numUnits) * 125_000),

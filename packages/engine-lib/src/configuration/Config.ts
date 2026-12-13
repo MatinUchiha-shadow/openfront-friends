@@ -284,6 +284,13 @@ export class Config {
           upgradable: true,
         };
         break;
+      case UnitType.EMPDefense:
+        info = {
+          constructionDuration: this.instantBuild()
+            ? 0
+            : SAM_CONSTRUCTION_TICKS,
+        };
+        break;
       case UnitType.City:
       case UnitType.Factory:
       case UnitType.Power:

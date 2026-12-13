@@ -30,6 +30,7 @@ export const UT_PORT = "Port" as const;
 export const UT_FACTORY = "Factory" as const;
 export const UT_DEFENSE_POST = "Defense Post" as const;
 export const UT_SAM_LAUNCHER = "SAM Launcher" as const;
+export const UT_EMP_DEFENSE = "EMP Defense" as const;
 export const UT_MISSILE_SILO = "Missile Silo" as const;
 export const UT_POWER = "Power" as const;
 export const UT_BARRACKS = "Barracks" as const;
@@ -49,6 +50,7 @@ export const STRUCTURE_TYPES: ReadonlySet<string> = new Set([
   UT_POWER,
   UT_BARRACKS,
   UT_ACADEMY,
+  UT_EMP_DEFENSE,
 ]);
 
 export const NUKE_TYPES: ReadonlySet<string> = new Set([

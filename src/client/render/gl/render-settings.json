@@ -148,6 +148,10 @@
         "scale": 1.4,
         "iconFill": 1
       },
+      "EMP Defense": {
+        "scale": 1.4,
+        "iconFill": 1
+      },
       "Missile Silo": {
         "scale": 1.55,
         "iconFill": 0.85
@@ -393,6 +397,10 @@
       "intensity": 1.2
     },
     "SAM Launcher": {
+      "radius": 18,
+      "intensity": 1.2
+    },
+    "EMP Defense": {
       "radius": 18,
       "intensity": 1.2
     },

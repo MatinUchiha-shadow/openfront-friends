@@ -71,6 +71,7 @@ const EMP_STRUCTURE_TYPES: ReadonlySet<UnitType> = new Set([
   UnitType.Factory,
   UnitType.DefensePost,
   UnitType.SAMLauncher,
+  UnitType.EMPDefense,
   UnitType.MissileSilo,
   UnitType.Power,
   UnitType.Barracks,

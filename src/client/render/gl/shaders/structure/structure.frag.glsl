@@ -155,7 +155,9 @@ float shapeSDF(vec2 p, float R) {
     return sdPolygon(p, R, 4.0, 0.0);         // SAM Launcher → square (flat sides)
   if (vAtlasIdx < 5.5)
     return sdPolygon(p, R, 3.0, PI * 0.5);    // Missile Silo → triangle (vertex up)
-  return sdPolygon(p, R, 7.0, 0.0);           // Power → heptagon (flat top)
+  if (vAtlasIdx > 8.5)
+    return sdPolygon(p, R, 4.0, PI * 0.25);   // EMP Defense → diamond
+  return sdPolygon(p, R, 7.0, 0.0);           // Power/Barracks/Academy → heptagon
 }
 
 void main() {

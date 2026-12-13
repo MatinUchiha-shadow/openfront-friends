@@ -130,6 +130,8 @@ export interface UnitParamsMap {
 
   [UnitType.SAMLauncher]: Record<string, never>;
 
+  [UnitType.EMPDefense]: Record<string, never>;
+
   [UnitType.City]: Record<string, never>;
 
   [UnitType.Power]: Record<string, never>;

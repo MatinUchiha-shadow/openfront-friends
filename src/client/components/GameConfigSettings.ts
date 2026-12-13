@@ -116,6 +116,7 @@ const unitOptions: { type: UnitType; translationKey: string }[] = [
   { type: UnitType.Warship, translationKey: "unit_type.warship" },
   { type: UnitType.TransportShip, translationKey: "unit_type.boat" },
   { type: UnitType.MissileSilo, translationKey: "unit_type.missile_silo" },
+  { type: UnitType.EMPDefense, translationKey: "unit_type.emp_defense" },
   { type: UnitType.SAMLauncher, translationKey: "unit_type.sam_launcher" },
   { type: UnitType.AtomBomb, translationKey: "unit_type.atom_bomb" },
   { type: UnitType.HydrogenBomb, translationKey: "unit_type.hydrogen_bomb" },

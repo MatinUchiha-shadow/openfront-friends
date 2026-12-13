@@ -234,6 +234,7 @@
       "emp_bomb": "Big explosion that cuts power in the area for minutes",
       "hypersonic": "Very fast missile with atom-bomb damage",
       "sam_launcher": "Defends against incoming nukes. Level 3+ can also shoot down EMP bombs",
+      "emp_defense": "Special anti-air that shoots down EMP bombs only",
       "warship": "Captures trade ships, destroys ships and boats"
     },
     "missile_pick": "Choose a missile",
@@ -3809,6 +3810,7 @@
     "port": "Port",
     "power": "Power",
     "sam_launcher": "SAM Launcher",
+    "emp_defense": "EMP Defense",
     "warship": "Warship"
   },
   "update_available": {
@@ -3886,6 +3888,7 @@
     "build_multiplier_cycle_label": "Cycle Build Multiplier on Hotkey",
     "build_port": "Build Port",
     "build_sam_launcher": "Build SAM Launcher",
+    "build_emp_defense": "Build EMP Defense",
     "build_scroll_modifier": "Build Scroll Modifier",
     "build_scroll_modifier_desc": "Hold this key and scroll to change build amount.",
     "build_warship": "Build Warship",

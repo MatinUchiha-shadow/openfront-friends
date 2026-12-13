@@ -25,6 +25,7 @@ import {
   UT_PORT,
   UT_POWER,
   UT_SAM_LAUNCHER,
+  UT_EMP_DEFENSE,
 } from "../../types";
 import { DynamicInstanceBuffer } from "../DynamicBuffer";
 import type { RenderSettings } from "../RenderSettings";
@@ -59,6 +60,7 @@ const STRUCTURE_ORDER = [
   UT_POWER,
   UT_BARRACKS,
   UT_ACADEMY,
+  UT_EMP_DEFENSE,
 ] as const;
 
 const ATLAS_COLS = STRUCTURE_ORDER.length;

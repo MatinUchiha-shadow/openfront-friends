@@ -237,12 +237,20 @@ function collectThreateningSams(
   teammateIds: ReadonlySet<number>,
   allyIds: ReadonlySet<number>,
   betrayedIds: ReadonlySet<number>,
+  nukeType: UnitType,
 ): SAMInfo[] {
   const sams: SAMInfo[] = [];
   const samUnits = game.units(UnitType.SAMLauncher);
   for (let i = 0; i < samUnits.length; i++) {
     const s = samUnits[i];
     if (!samThreatens(s, myPlayer, teammateIds, allyIds, betrayedIds)) {
+      continue;
+    }
+    // Normal anti-air cannot hit an EMP bomb, only an EMP-defense launcher.
+    if (
+      nukeType === UnitType.EMPBomb &&
+      s.level() < game.config().samEmpInterceptLevel()
+    ) {
       continue;
     }
     sams.push({
@@ -821,6 +829,7 @@ export class BuildPreviewController implements Controller {
       this.teammateIds,
       this.allyIds,
       betrayedIds,
+      type,
     );
     return {
       srcX: this.game.x(bestSilo.tile()),

@@ -521,6 +521,14 @@ export class Config {
     return 150;
   }
 
+  /**
+   * SAM level at which a launcher becomes an EMP defense and can shoot down
+   * EMP bombs. Lower-level launchers (normal anti-air) ignore EMP bombs.
+   */
+  samEmpInterceptLevel(): number {
+    return 3;
+  }
+
   structureMinDist(): number {
     return 15;
   }

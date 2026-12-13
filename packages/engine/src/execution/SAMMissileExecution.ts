@@ -60,12 +60,16 @@ export class SAMMissileExecution implements Execution {
       this.active = false;
       return;
     }
-    // The MIRV carrier itself can't be intercepted, only its warheads
-    const nukesWhitelist = [
+    // The MIRV carrier itself can't be intercepted, only its warheads.
+    // EMP bombs can only be shot down by an EMP-defense launcher (level 3+).
+    const nukesWhitelist: UnitType[] = [
       UnitType.AtomBomb,
       UnitType.HydrogenBomb,
       UnitType.MIRVWarhead,
     ];
+    if (this.ownerUnit.level() >= this.mg.config().samEmpInterceptLevel()) {
+      nukesWhitelist.push(UnitType.EMPBomb);
+    }
     if (
       !this.target.isActive() ||
       !this.ownerUnit.isActive() ||

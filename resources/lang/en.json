@@ -233,7 +233,7 @@
       "power": "Powers structures in its area. Charges upkeep gold on a timer",
       "emp_bomb": "Big explosion that cuts power in the area for minutes",
       "hypersonic": "Very fast missile with atom-bomb damage",
-      "sam_launcher": "Defends against incoming nukes",
+      "sam_launcher": "Defends against incoming nukes. Level 3+ can also shoot down EMP bombs",
       "warship": "Captures trade ships, destroys ships and boats"
     },
     "missile_pick": "Choose a missile",
@@ -3766,7 +3766,7 @@
       "port_info_ships": "Ports send out trade ships, which earn you gold.",
       "port_info_warships": "Ports can also be used to construct warships.",
       "propose_alliance": "Allies secure your borders. Right-click the nation marked with a target and propose an alliance.",
-      "sam_info": "SAM Launcher — defends against nuclear strikes by shooting down incoming missiles.",
+      "sam_info": "SAM Launcher — defends against nuclear strikes by shooting down incoming missiles. Normal launchers cannot hit EMP bombs; an upgraded launcher (level 3+) becomes an EMP defense and can.",
       "send_boat": "Boats send your troops across water. Right-click an enemy coastline across the water to open the radial menu, then select the boat.",
       "silo_loading": "Your Missile Silo is loading — a nuke can be launched once it's fully ready.",
       "spawn": "Click anywhere on the map to pick where you spawn.",

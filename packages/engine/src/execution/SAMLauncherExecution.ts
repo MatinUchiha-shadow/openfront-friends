@@ -210,6 +210,14 @@ class SAMTargetingSystem {
     ) {
       return false;
     }
+    // EMP bombs are hardened against normal anti-air. Only a launcher upgraded
+    // to the EMP-defense level can lock onto one.
+    if (
+      unit.type() === UnitType.EMPBomb &&
+      this.sam.level() < this.mg.config().samEmpInterceptLevel()
+    ) {
+      return false;
+    }
     const samOwner = this.sam.owner();
     const nukeOwner = unit.owner();
     if (samOwner.isFriendly(nukeOwner)) {
@@ -402,10 +410,13 @@ export class SAMLauncherExecution implements Execution {
     // them (unit ids are unique). unitCount(type) is memoised per unit-list version — one shared
     // walk a tick, not one a launcher — and unlike units(type) a hit allocates nothing. A nuke's
     // level is always 1, so a zero count is exactly an empty list.
+    const empDefenseReady =
+      this.sam.level() >= this.mg.config().samEmpInterceptLevel();
     if (
       this.mg.unitCount(UnitType.AtomBomb) === 0 &&
       this.mg.unitCount(UnitType.HydrogenBomb) === 0 &&
-      this.mg.unitCount(UnitType.MIRVWarhead) === 0
+      this.mg.unitCount(UnitType.MIRVWarhead) === 0 &&
+      (!empDefenseReady || this.mg.unitCount(UnitType.EMPBomb) === 0)
     ) {
       return;
     }

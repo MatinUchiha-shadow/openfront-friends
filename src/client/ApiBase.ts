@@ -1,3 +1,4 @@
+import { GameEnv } from "@openfront/shared/configuration/Env";
 import { ClientEnv } from "./ClientEnv";
 
 // The account/shop API origin (api.<audience>). Lives apart from Api.ts so
@@ -13,6 +14,18 @@ export function getApiBase() {
       return `https://${apiDomain}`;
     }
     return localStorage.getItem("apiHost") ?? "http://localhost:8787";
+  }
+
+  // A standalone dev deployment serves its own API surface: the page host is
+  // this server's own domain, so there is no api.<domain> for it. Answering
+  // from the same origin keeps the backend health check honest (an unmatched
+  // path is a 404, which counts as "reachable") instead of gating multiplayer
+  // on a hostname that does not exist.
+  if (
+    ClientEnv.env() === GameEnv.Dev &&
+    window.location.hostname === domainname
+  ) {
+    return window.location.origin;
   }
 
   return `https://api.${domainname}`;

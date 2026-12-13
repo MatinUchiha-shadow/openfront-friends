@@ -1183,15 +1183,12 @@ export class HostLobbyModal extends BaseModal {
         }
         gamePortal.showInviteButton(this.lobbyId);
 
-        // Now that we have the id, build and copy the share link. If lobby
-        // creation fails, the catch below clears the clipboard.
+        // Now that we have the id, build the share link.
         const url = await this.constructUrl();
         this.updateLobbyHistory(url);
-        await this.updateComplete;
-        void (this.querySelector("copy-button") as CopyButton)?.handleCopy();
-        return creatorToken;
-      })
-      .then((creatorToken) => {
+        // Join before the copy step: the host's seat in their own lobby must
+        // not depend on the copy-button finishing its update. If it did, the
+        // host would sit in a lobby they are not in — nobody could start it.
         this.dispatchEvent(
           new CustomEvent("join-lobby", {
             detail: {
@@ -1204,6 +1201,9 @@ export class HostLobbyModal extends BaseModal {
             cancelable: true,
           }),
         );
+        // If lobby creation fails, the catch below clears the clipboard.
+        await this.updateComplete;
+        void (this.querySelector("copy-button") as CopyButton)?.handleCopy();
       })
       .catch(() => {
         // Clear clipboard so the host doesn't accidentally share a dead link
@@ -1226,9 +1226,7 @@ export class HostLobbyModal extends BaseModal {
 
     const url = await this.constructUrl();
     this.updateLobbyHistory(url);
-    await this.updateComplete;
-    void (this.querySelector("copy-button") as CopyButton)?.handleCopy();
-
+    // Join before the copy step, so the host's seat never waits on it.
     this.dispatchEvent(
       new CustomEvent("join-lobby", {
         detail: {
@@ -1240,6 +1238,8 @@ export class HostLobbyModal extends BaseModal {
         cancelable: true,
       }),
     );
+    await this.updateComplete;
+    void (this.querySelector("copy-button") as CopyButton)?.handleCopy();
   }
 
   private leaveLobby() {

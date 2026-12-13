@@ -88,6 +88,7 @@ const MIN_THREAT_RATIO: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.2,
   [Difficulty.Hard]: 0.35,
   [Difficulty.Impossible]: 0.5,
+  [Difficulty.Nightmare]: 0.6,
   [Difficulty.Insane]: 0.6,
 };
 
@@ -290,7 +291,7 @@ export class NationNukeBehavior {
     const difficulty = this.game.config().gameConfig().difficulty;
     // Use more random tiles on Impossible difficulty to improve chances of finding a perfect SAM outranging spot
     const numRandomTiles =
-      difficulty === Difficulty.Impossible || difficulty === Difficulty.Insane
+      difficulty === Difficulty.Impossible || (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
         ? 30
         : 10;
     const randomTiles = randTerritoryTileArray(
@@ -343,7 +344,7 @@ export class NationNukeBehavior {
       (types.length === 0 ||
         difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       !config.isUnitDisabled(UnitType.AtomBomb) &&
       budget >= this.getPerceivedNukeCost(UnitType.AtomBomb)
     ) {
@@ -397,7 +398,7 @@ export class NationNukeBehavior {
       if (
         (difficulty === Difficulty.Hard ||
           difficulty === Difficulty.Impossible ||
-          difficulty === Difficulty.Insane) &&
+          (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
         isTrajectoryInterceptableBySam(this.game, this.player, spawnTile, tile)
       ) {
         continue;
@@ -407,7 +408,7 @@ export class NationNukeBehavior {
       // Impossible only nukes spots with structure value, unless it's after the troops
       if (
         (difficulty === Difficulty.Impossible ||
-          difficulty === Difficulty.Insane) &&
+          (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
         !strike
           ? value <= 0
           : value < 0
@@ -439,6 +440,7 @@ export class NationNukeBehavior {
         return this.ourTroopsAttacking(target) > 0;
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return this.canStrike(target);
       default:
@@ -485,7 +487,7 @@ export class NationNukeBehavior {
     if (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       this.game.players().length === 2
     ) {
       const other = this.game.players().find((p) => p !== this.player);
@@ -512,7 +514,7 @@ export class NationNukeBehavior {
     // On impossible difficulty, prioritize nuking the crown if they have more than 50% of the map
     if (
       (difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       gameMode === GameMode.FFA
     ) {
       const numTilesWithoutFallout =
@@ -544,7 +546,7 @@ export class NationNukeBehavior {
     // from piling onto the same compact player.
     if (
       (difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       this.isRichestNation() &&
       this.random.chance(2)
     ) {
@@ -614,6 +616,7 @@ export class NationNukeBehavior {
         return null;
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane: {
         let best: Player | null = null;
         for (const other of this.player.nearby()) {
@@ -645,7 +648,7 @@ export class NationNukeBehavior {
     return (
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
     );
   }
 
@@ -908,7 +911,7 @@ export class NationNukeBehavior {
     if (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       mostStructures.length > 0
     ) {
       yield this.random.randElement(mostStructures).p;
@@ -973,7 +976,7 @@ export class NationNukeBehavior {
     return (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       this.isUnderHeavyAttack()
     );
   }
@@ -984,7 +987,7 @@ export class NationNukeBehavior {
     return (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       gameMode !== GameMode.Team
     );
   }
@@ -1079,6 +1082,7 @@ export class NationNukeBehavior {
       // Also other players' land, teammates' included, but not ours or allies'
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return !owner.isPlayer() || !sparesLandOf(this.player, owner);
       default:
@@ -1132,7 +1136,7 @@ export class NationNukeBehavior {
     // On Impossible difficulty and a hydrogen bomb, add value for SAMs that can be outranged
     if (
       (difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       nukeType === UnitType.HydrogenBomb
     ) {
       const hydroMagnitude = this.game

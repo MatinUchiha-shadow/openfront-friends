@@ -70,6 +70,7 @@ export enum Difficulty {
   Hard = "Hard",
   Impossible = "Impossible",
   Insane = "Insane",
+  Nightmare = "Nightmare",
 }
 
 export const isDifficulty = (value: unknown): value is Difficulty =>

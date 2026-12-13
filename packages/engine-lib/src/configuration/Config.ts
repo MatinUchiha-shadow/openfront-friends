@@ -429,10 +429,11 @@ export class Config {
       case Difficulty.Hard:
         return maxTroops * 1; // Like humans
       case Difficulty.Impossible:
-      case Difficulty.Insane:
         return maxTroops * 1.25;
       case Difficulty.Insane:
         return maxTroops * 2.5;
+      case Difficulty.Nightmare:
+        return maxTroops * 25;
       default:
         assertNever(this._gameConfig.difficulty);
     }
@@ -471,11 +472,13 @@ export class Config {
           toAdd *= 1; // Like humans
           break;
         case Difficulty.Impossible:
-        case Difficulty.Insane:
           toAdd *= 1.05;
           break;
         case Difficulty.Insane:
           toAdd *= 1.2;
+          break;
+        case Difficulty.Nightmare:
+          toAdd *= 2.4;
           break;
         default:
           assertNever(this._gameConfig.difficulty);

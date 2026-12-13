@@ -31,6 +31,7 @@ const SAVE_UP_HORIZON_MINUTES: Record<Difficulty, number> = {
   [Difficulty.Medium]: Infinity,
   [Difficulty.Hard]: 5,
   [Difficulty.Impossible]: 6,
+  [Difficulty.Nightmare]: 10,
   [Difficulty.Insane]: 10,
 };
 
@@ -178,6 +179,7 @@ function runawayLeadFactor(difficulty: Difficulty): number | null {
       return 4;
     case Difficulty.Impossible:
       return 3;
+    case Difficulty.Nightmare:
     case Difficulty.Insane:
       return 2;
     default:
@@ -218,6 +220,7 @@ const RUNAWAY_NUKE_LEAD: Record<Difficulty, number | null> = {
   [Difficulty.Medium]: 0.3,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.1,
+  [Difficulty.Nightmare]: 0.05,
   [Difficulty.Insane]: 0.05,
 };
 

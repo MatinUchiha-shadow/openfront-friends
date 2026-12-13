@@ -291,7 +291,7 @@ export class NationWarshipBehavior {
       (difficulty === Difficulty.Medium && this.random.nextInt(0, 100) < 15) ||
       (difficulty === Difficulty.Hard && this.random.nextInt(0, 100) < 50) ||
       ((difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
         this.random.nextInt(0, 100) < 80)
     ) {
       const canBuild = this.player.canBuild(UnitType.Warship, tile);
@@ -327,6 +327,7 @@ export class NationWarshipBehavior {
         wanted = fleet;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         wanted = fleet + 1;
         break;

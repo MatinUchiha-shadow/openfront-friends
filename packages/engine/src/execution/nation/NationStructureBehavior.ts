@@ -54,6 +54,7 @@ const SAM_RATIO_BY_DIFFICULTY: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.2,
   [Difficulty.Hard]: 0.25,
   [Difficulty.Impossible]: 0.3,
+  [Difficulty.Nightmare]: 0.45,
   [Difficulty.Insane]: 0.45,
 };
 
@@ -100,6 +101,7 @@ const CITIES_BEFORE_SAVING: Record<Difficulty, number> = {
   [Difficulty.Medium]: 3,
   [Difficulty.Hard]: 4,
   [Difficulty.Impossible]: 5,
+  [Difficulty.Nightmare]: 5,
   [Difficulty.Insane]: 5,
 };
 
@@ -109,6 +111,7 @@ const RUNAWAY_NUKE_FUND_SHARE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.1,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.3,
+  [Difficulty.Nightmare]: 0.3,
   [Difficulty.Insane]: 0.3,
 };
 
@@ -118,6 +121,7 @@ const INCOME_STRUCTURE_SAVING_WEIGHT: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.8,
   [Difficulty.Hard]: 0.6,
   [Difficulty.Impossible]: 0.4,
+  [Difficulty.Nightmare]: 0.4,
   [Difficulty.Insane]: 0.4,
 };
 
@@ -127,6 +131,7 @@ const FACTORY_COASTAL_RATIO_MULTIPLIER: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.45,
   [Difficulty.Hard]: 0.55,
   [Difficulty.Impossible]: 0.6,
+  [Difficulty.Nightmare]: 0.6,
   [Difficulty.Insane]: 0.6,
 };
 
@@ -144,6 +149,7 @@ const SAM_UPGRADE_WHEN_COVERED_CHANCE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 50,
   [Difficulty.Hard]: 100,
   [Difficulty.Impossible]: 100,
+  [Difficulty.Nightmare]: 100,
   [Difficulty.Insane]: 100,
 };
 
@@ -160,6 +166,7 @@ const SAM_LAND_COVER_SAMPLES = 20;
 const UNCOVERED_MAX_LEVEL: Partial<Record<Difficulty, number>> = {
   [Difficulty.Hard]: 8,
   [Difficulty.Impossible]: 4,
+  [Difficulty.Nightmare]: 4,
   [Difficulty.Insane]: 4,
 };
 
@@ -175,6 +182,7 @@ const NUKE_RESERVE_PERCENT: Record<Difficulty, bigint> = {
   [Difficulty.Medium]: 3n,
   [Difficulty.Hard]: 6n,
   [Difficulty.Impossible]: 10n,
+  [Difficulty.Nightmare]: 10n,
   [Difficulty.Insane]: 10n,
 };
 
@@ -196,6 +204,7 @@ const MAX_UPGRADES_AT_ONCE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 10,
   [Difficulty.Hard]: MAX_UPGRADE_AMOUNT,
   [Difficulty.Impossible]: MAX_UPGRADE_AMOUNT,
+  [Difficulty.Nightmare]: MAX_UPGRADE_AMOUNT,
   [Difficulty.Insane]: MAX_UPGRADE_AMOUNT,
 };
 
@@ -276,6 +285,7 @@ const PROACTIVE_DEFENSE_POST_HOSTILE_TROOP_RATIO: Partial<
 > = {
   [Difficulty.Hard]: 1,
   [Difficulty.Impossible]: 0.5,
+  [Difficulty.Nightmare]: 0.5,
   [Difficulty.Insane]: 0.5,
 };
 
@@ -1250,7 +1260,7 @@ export class NationStructureBehavior implements NukeFund {
     return (
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
     );
   }
 
@@ -1391,6 +1401,7 @@ export class NationStructureBehavior implements NukeFund {
         randomChance = 25;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         randomChance = 10;
         break;

@@ -123,8 +123,10 @@ export class NationExecution implements Execution {
       case Difficulty.Hard:
         return this.random.nextInt(45, 60);
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return this.random.nextInt(30, 50); // Faster reactions
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return this.random.nextInt(20, 32); // Fastest reactions
       default:
@@ -389,7 +391,7 @@ export class NationExecution implements Execution {
     const isHigherDifficulty =
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane;
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane);
     const teamGame = this.mg.config().gameConfig().gameMode === GameMode.Team;
 
     others.forEach((other: Player) => {
@@ -419,14 +421,14 @@ export class NationExecution implements Execution {
         player.hasEmbargoAgainst(other) &&
         difficulty !== Difficulty.Hard &&
         difficulty !== Difficulty.Impossible &&
-        difficulty !== Difficulty.Insane
+        (difficulty !== Difficulty.Nightmare && difficulty !== Difficulty.Insane)
       ) {
         player.stopEmbargo(other);
       } else if (
         player.relation(other) >= Relation.Friendly &&
         player.hasEmbargoAgainst(other) &&
         difficulty !== Difficulty.Impossible &&
-        difficulty !== Difficulty.Insane
+        (difficulty !== Difficulty.Nightmare && difficulty !== Difficulty.Insane)
       ) {
         player.stopEmbargo(other);
       }

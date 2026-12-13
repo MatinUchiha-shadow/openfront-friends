@@ -38,6 +38,7 @@ const MIN_MIRV_LEAK_SHARE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.1,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.25,
+  [Difficulty.Nightmare]: 0.15,
   [Difficulty.Insane]: 0.15,
 };
 
@@ -47,6 +48,7 @@ const MIN_MIRV_TARGET_LAND_SHARE: Record<Difficulty, number> = {
   [Difficulty.Medium]: 0.1,
   [Difficulty.Hard]: 0.2,
   [Difficulty.Impossible]: 0.2,
+  [Difficulty.Nightmare]: 0.2,
   [Difficulty.Insane]: 0.2,
 };
 
@@ -63,6 +65,7 @@ const VICTORY_DENIAL_THRESHOLD_PERCENT: Record<Difficulty, number> = {
   [Difficulty.Medium]: 60,
   [Difficulty.Hard]: 50,
   [Difficulty.Impossible]: 35,
+  [Difficulty.Nightmare]: 25,
   [Difficulty.Insane]: 25,
 };
 
@@ -261,6 +264,7 @@ export class NationMIRVBehavior {
       case Difficulty.Hard:
         return 8;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return 16; // Rarely hesitates
       default:

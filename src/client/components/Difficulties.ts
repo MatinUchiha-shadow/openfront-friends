@@ -92,6 +92,12 @@ export class DifficultyDisplay extends LitElement {
           <div class="${bigClass} ${activeClass}">${burningSkull}</div>
           <div class="${bigClass} ${activeClass}">${burningSkull}</div>
         `;
+      case "Nightmare":
+        return html`
+          <div class="${bigClass} ${activeClass}">${burningSkull}</div>
+          <div class="${bigClass} ${activeClass}">${burningSkull}</div>
+          <div class="${bigClass} ${activeClass}">${burningSkull}</div>
+        `;
       default:
         return html`<div class="${bigClass} ${activeClass}">
           ${questionMark}

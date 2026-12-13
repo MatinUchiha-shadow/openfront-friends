@@ -255,6 +255,7 @@ export class ContinueGameModal extends LitElement {
                 Difficulty.Hard,
                 Difficulty.Impossible,
                 Difficulty.Insane,
+                Difficulty.Nightmare,
               ].map(
                 (diff) => html`
                   <button

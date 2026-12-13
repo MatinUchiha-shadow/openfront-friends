@@ -221,7 +221,9 @@ export class AttackExecution implements Execution {
         relationChange = -80;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         relationChange = -100;
         break;

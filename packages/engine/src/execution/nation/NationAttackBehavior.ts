@@ -59,6 +59,7 @@ const CRUSH_TARGET_TROOP_SHARE: Partial<Record<Difficulty, number>> = {
   [Difficulty.Medium]: 0.05,
   [Difficulty.Hard]: 0.1,
   [Difficulty.Impossible]: 0.15,
+  [Difficulty.Nightmare]: 0.3,
   [Difficulty.Insane]: 0.3,
 };
 
@@ -70,6 +71,7 @@ const IDLE_SPAWN_GRACE_SECONDS: Partial<Record<Difficulty, number>> = {
   [Difficulty.Medium]: 6,
   [Difficulty.Hard]: 4,
   [Difficulty.Impossible]: 2,
+  [Difficulty.Nightmare]: 1,
   [Difficulty.Insane]: 1,
 };
 
@@ -83,6 +85,7 @@ const MAX_PILE_ON_ATTACKERS = 2;
 const RICH_TARGET_HYDROS: Partial<Record<Difficulty, number>> = {
   [Difficulty.Hard]: 2,
   [Difficulty.Impossible]: 1,
+  [Difficulty.Nightmare]: 1,
   [Difficulty.Insane]: 1,
 };
 
@@ -395,7 +398,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     if (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       this.retaliate()
     ) {
       return;
@@ -457,7 +460,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
       );
       if (
         (difficulty === Difficulty.Impossible ||
-          difficulty === Difficulty.Insane) &&
+          (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
         landFront
       ) {
         groups = [
@@ -467,7 +470,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
       } else if (
         (difficulty === Difficulty.Hard ||
           difficulty === Difficulty.Impossible ||
-          difficulty === Difficulty.Insane) &&
+          (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
         !landFront
       ) {
         groups = [
@@ -628,6 +631,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         // prettier-ignore
         return [bots, assist, betray, nuked, traitor, afk, hated, veryWeak, rich, juicy, victim, crown, weakest, island, donate];
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         // prettier-ignore
         return [bots, veryWeak, betray, assist, victim, crown, traitor, rich, juicy, afk, nuked, hated, weakest, island, donate];
@@ -661,7 +665,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     if (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       this.isFFA() &&
       this.player.sharesBorderWith(attacker)
     ) {
@@ -681,6 +685,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         return this.random.chance(2);
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return true;
       default:
@@ -755,7 +760,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     if (
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
     ) {
       return leader;
     }
@@ -886,7 +891,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     return (
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
     );
   }
 
@@ -914,6 +919,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         return 3;
       // On impossible difficulty, attack as much bots as possible in parallel
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane: {
         return 100;
       }
@@ -1246,7 +1252,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     return (
       (difficulty === Difficulty.Hard ||
         difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       troops < target.troops() * 0.2
     );
   }
@@ -1288,6 +1294,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         retainFraction = 0.75;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         retainFraction = 0.9;
         break;
@@ -1412,7 +1419,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     return (
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)
     );
   }
 
@@ -1639,6 +1646,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
       case Difficulty.Hard:
         return 300;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return 500;
       default:
@@ -1721,6 +1729,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
       }
       case Difficulty.Hard:
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane: {
         // Top up what already attacks the bot, or wait until we can send it all
         const troops =
@@ -1748,7 +1757,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
     const { difficulty } = this.game.config().gameConfig();
     if (
       (difficulty === Difficulty.Impossible ||
-        difficulty === Difficulty.Insane) &&
+        (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane)) &&
       box
     ) {
       const width = box.max.x - box.min.x + 1;
@@ -1843,6 +1852,7 @@ export class NationAttackBehavior extends AiAttackBehavior {
         }
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         // Impossible nations always try to donate
         break;

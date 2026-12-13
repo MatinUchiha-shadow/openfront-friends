@@ -110,8 +110,10 @@ export class DonateGoldExecution implements Execution {
       case Difficulty.Hard:
         return 12_500;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return 25_000;
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         return 50_000;
       default:

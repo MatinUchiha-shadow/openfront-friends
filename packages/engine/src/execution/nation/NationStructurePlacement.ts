@@ -317,6 +317,7 @@ export class NationStructurePlacement {
         randomChance = 75;
         break;
       case Difficulty.Impossible:
+      case Difficulty.Nightmare:
       case Difficulty.Insane:
         randomChance = 100;
         break;
@@ -516,7 +517,7 @@ export class NationStructurePlacement {
     const weightByLevel =
       difficulty === Difficulty.Hard ||
       difficulty === Difficulty.Impossible ||
-      difficulty === Difficulty.Insane;
+      (difficulty === Difficulty.Nightmare || difficulty === Difficulty.Insane);
     const coveredBySam = (tile: TileRef) =>
       otherUnits.some(
         (sam) =>

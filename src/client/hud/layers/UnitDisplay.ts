@@ -152,9 +152,18 @@ const PEEK_GRACE_MS = 1200;
 // phone), so the finger doesn't hide where it will be built.
 const DRAG_GHOST_LIFT_PX = 44;
 
+/** A bar tile that opens a small list of units to pick from. */
+interface PickableUnit {
+  type: PlayerBuildableUnitType;
+  icon: OfIconName;
+  key: string;
+  action: string;
+  fallback: string;
+}
+
 // The missiles behind one bar tile, in the order the picker shows them. The
 // picker offers the ones the game does not disable.
-const MISSILES = [
+const MISSILES: readonly PickableUnit[] = [
   {
     type: UnitType.AtomBomb,
     icon: "atom-bomb",
@@ -190,8 +199,26 @@ const MISSILES = [
     action: "buildHypersonic",
     fallback: "KeyH",
   },
-] as const;
-type Missile = (typeof MISSILES)[number];
+];
+
+// The anti-air tile: the SAM Launcher and the EMP Defense sit behind one tile,
+// so the bar keeps one slot for both.
+const ANTI_AIR: readonly PickableUnit[] = [
+  {
+    type: UnitType.SAMLauncher,
+    icon: "sam-launcher",
+    key: "sam_launcher",
+    action: "buildSamLauncher",
+    fallback: "Digit6",
+  },
+  {
+    type: UnitType.EMPDefense,
+    icon: "emp-defense",
+    key: "emp_defense",
+    action: "buildEmpDefense",
+    fallback: "",
+  },
+];
 
 @customElement("unit-display")
 export class UnitDisplay extends LitElement implements Controller {
@@ -246,13 +273,17 @@ export class UnitDisplay extends LitElement implements Controller {
   // render, since the tooltip cannot be measured before it exists.
   private _tooltipCenter: number | null = null;
   private tutorialHighlight: PlayerBuildableUnitType | null = null;
-  // The missile tile opens a small list of missiles to fire. The anchor is the
-  // tile the list hangs off, and the centre is where it points along the bar.
-  private _missilePickerOpen = false;
-  private _missilePickerAnchor: HTMLElement | null = null;
-  private _missilePickerCenter: number | null = null;
-  // The missile the tile fires. A hotkey or the picker changes it.
-  private _lastMissile: Missile["type"] = UnitType.AtomBomb;
+  // A tile such as the missile or the anti-air one opens a small list of the
+  // units behind it. The anchor is the tile the list hangs off.
+  private _picker: {
+    list: readonly PickableUnit[];
+    anchor: HTMLElement;
+  } | null = null;
+  // Where the open list points along the bar, in the bar's own coordinates.
+  private _pickerCenter: number | null = null;
+  // The unit each tile builds. A hotkey or the picker changes it.
+  private _lastMissile: PlayerBuildableUnitType = UnitType.AtomBomb;
+  private _lastAntiAir: PlayerBuildableUnitType = UnitType.SAMLauncher;
   // Whether the build bar has actions hidden off either edge. The fade on that
   // edge tells the player there is more to scroll to.
   private moreActionsStart = false;
@@ -426,13 +457,13 @@ export class UnitDisplay extends LitElement implements Controller {
   private handleDocumentPointerDown = (event: PointerEvent) => {
     this.suppressReleaseClick = false;
     if (event.pointerType !== "touch") this.clearTouchClickTarget();
-    if (this._missilePickerOpen) {
+    if (this._picker !== null) {
       const target = event.target;
       const picker = this.querySelector(".unit-display-picker");
       const onPicker = target instanceof Node && picker?.contains(target);
       const onTile =
-        target instanceof Node && this._missilePickerAnchor?.contains(target);
-      if (!onPicker && !onTile) this.closeMissilePicker();
+        target instanceof Node && this._picker.anchor.contains(target);
+      if (!onPicker && !onTile) this.closePicker();
     }
     if (this._peekedUnitTooltip === null) return;
     const root = this.querySelector(".unit-display-root");
@@ -669,18 +700,18 @@ export class UnitDisplay extends LitElement implements Controller {
       scroller?.addEventListener("scroll", this.onScroll);
     }
     this.clampTooltipToViewport();
-    this.clampMissilePickerToViewport();
+    this.clampPickerToViewport();
   }
 
-  /** Keep the missile list on screen when its tile sits near an edge. */
-  private clampMissilePickerToViewport() {
+  /** Keep an open list on screen when its tile sits near an edge. */
+  private clampPickerToViewport() {
     const picker = this.querySelector<HTMLElement>(".unit-display-picker");
     const root = this.querySelector<HTMLElement>(".unit-display-root");
-    if (!picker || !root || this._missilePickerCenter === null) return;
+    if (!picker || !root || this._pickerCenter === null) return;
     const rootBounds = root.getBoundingClientRect();
     const pickerBounds = picker.getBoundingClientRect();
     const zoom = root.currentCSSZoom ?? 1;
-    const center = this._missilePickerCenter * zoom;
+    const center = this._pickerCenter * zoom;
     const margin = 8;
     if (this.isSideBar()) {
       let top = rootBounds.top + center - pickerBounds.height / 2;
@@ -836,7 +867,7 @@ export class UnitDisplay extends LitElement implements Controller {
     ) {
       return null;
     }
-    this.syncLastMissile();
+    this.syncLastPick();
     const needs = this.buildNeeds();
     // A row in the bottom panel: below the control panel from lg up, above
     // it on landscape phones (index.html orders it), spread over the panel's
@@ -913,14 +944,7 @@ export class UnitDisplay extends LitElement implements Controller {
               this.getHotkey("buildMissileSilo", "Digit5"),
               needs,
             )}
-            ${this.renderUnitItem(
-              "sam-launcher",
-              this._samLauncher,
-              UnitType.SAMLauncher,
-              "sam_launcher",
-              this.getHotkey("buildSamLauncher", "Digit6"),
-              needs,
-            )}
+            ${this.renderPickTile(ANTI_AIR, this._samLauncher, needs)}
             ${this.renderUnitItem(
               "warship",
               this._warships,
@@ -929,7 +953,7 @@ export class UnitDisplay extends LitElement implements Controller {
               this.getHotkey("buildWarship", "Digit7"),
               needs,
             )}
-            ${this.renderMissileTile(needs)}
+            ${this.renderPickTile(MISSILES, null, needs)}
             ${this.renderUnitItem(
               "power",
               this._power,
@@ -940,7 +964,7 @@ export class UnitDisplay extends LitElement implements Controller {
             )}
           </div>
         </div>
-        ${this.renderUnitTooltip(needs)} ${this.renderMissilePicker(needs)}
+        ${this.renderUnitTooltip(needs)} ${this.renderPicker(needs)}
       </div>
     `;
   }
@@ -1073,33 +1097,38 @@ export class UnitDisplay extends LitElement implements Controller {
   }
 
   /**
-   * One tile for every missile: it shows the missile it will fire, and a click
-   * opens the list to change it. The hotkeys (8, 9, 0) still fire directly.
+   * One tile for a group of units (the missiles, the anti-air ones): it shows
+   * the unit it will build, and a click opens the list to change it. A hotkey
+   * still picks its unit directly.
    */
-  private renderMissileTile(needs: BuildNeeds) {
-    if (!MISSILES.some((missile) => this.isUnitDisplayed(missile.type))) {
+  private renderPickTile(
+    list: readonly PickableUnit[],
+    number: number | null,
+    needs: BuildNeeds,
+  ) {
+    if (!list.some((entry) => this.isUnitDisplayed(entry.type))) {
       return html``;
     }
-    const missile = this.lastMissile();
-    const state = this.buildState(missile.type, needs);
-    const selected = this.uiState.ghostStructure === missile.type;
-    const hotkey = this.getHotkey(missile.action, missile.fallback);
-    const name = translateText("unit_type." + missile.key);
+    const pick = this.lastPick(list);
+    const state = this.buildState(pick.type, needs);
+    const selected = this.uiState.ghostStructure === pick.type;
+    const open = this._picker?.list === list;
+    const hotkey = this.getHotkey(pick.action, pick.fallback);
+    const name = translateText("unit_type." + pick.key);
     const label = [
       name,
-      ...(state === "ready"
-        ? []
-        : [this.unbuildableReason(missile.type, state)]),
+      ...(number !== null && state !== "locked" ? [renderNumber(number)] : []),
+      ...(state === "ready" ? [] : [this.unbuildableReason(pick.type, state)]),
     ].join(", ");
     return html`
       <div
         class="flex flex-col items-center relative"
-        data-unit="missile"
+        data-unit=${pick.key}
         @mouseenter=${(event: MouseEvent) => {
-          if (this._missilePickerOpen) return;
+          if (open) return;
           this._hoveredUnitTooltip = {
-            unitType: missile.type,
-            structureKey: missile.key,
+            unitType: pick.type,
+            structureKey: pick.key,
             hotkey,
             element: event.currentTarget as HTMLElement,
           };
@@ -1112,18 +1141,20 @@ export class UnitDisplay extends LitElement implements Controller {
       >
         <div
           class="${TILE} ${
-            TILE_SELECTION[
-              selected || this._missilePickerOpen ? "selected" : "idle"
-            ]
+            TILE_SELECTION[selected || open ? "selected" : "idle"]
           } ${hotkey ? "" : KEYLESS.tile}"
           role="button"
           aria-label=${label}
           aria-pressed=${selected}
           aria-haspopup="menu"
-          aria-expanded=${this._missilePickerOpen}
-          title=${translateText("build_menu.missile_pick")}
+          aria-expanded=${open}
+          title=${translateText(
+            list === MISSILES
+              ? "build_menu.missile_pick"
+              : "build_menu.anti_air_pick",
+          )}
           data-build-state=${state}
-          @click=${(event: Event) => this.onMissileTileClick(event)}
+          @click=${(event: Event) => this.onPickTileClick(event, list)}
         >
           <div
             class="${CONTENT} ${
@@ -1131,7 +1162,7 @@ export class UnitDisplay extends LitElement implements Controller {
             }"
           >
             <of-icon
-              name=${missile.icon}
+              name=${pick.icon}
               size="20"
               class="${ICON} ${ICON_STATE[state]} ${
                 hotkey ? ICON_KEYED : KEYLESS.open
@@ -1141,6 +1172,17 @@ export class UnitDisplay extends LitElement implements Controller {
               hotkey
                 ? html`<span class="unit-display-hotkey ${HOTKEY}"
                     >${compactKeyLabel(hotkey)}</span
+                  >`
+                : nothing
+            }
+            ${
+              number !== null && state !== "locked"
+                ? html`<span
+                    data-unit-count
+                    class="${COUNT} ${ICON_STATE[state]} ${
+                      number === 0 ? COUNT_EMPTY : ""
+                    }"
+                    >${renderNumber(number)}</span
                   >`
                 : nothing
             }
@@ -1165,79 +1207,74 @@ export class UnitDisplay extends LitElement implements Controller {
     `;
   }
 
-  /** The missile the tile fires: the last one picked, else the first the
-   * game still offers. */
-  private lastMissile(): Missile {
-    const shown = MISSILES.filter((missile) =>
-      this.isUnitDisplayed(missile.type),
-    );
-    return (
-      shown.find((missile) => missile.type === this._lastMissile) ??
-      shown[0] ??
-      MISSILES[0]
-    );
+  /** The unit a tile shows: the last one picked for its list, else the first
+   * one the game still offers. */
+  private lastPick(list: readonly PickableUnit[]): PickableUnit {
+    const shown = list.filter((entry) => this.isUnitDisplayed(entry.type));
+    const last = list === MISSILES ? this._lastMissile : this._lastAntiAir;
+    return shown.find((entry) => entry.type === last) ?? shown[0] ?? list[0];
   }
 
-  /** A hotkey can arm a missile without the list: the tile follows it. */
-  private syncLastMissile() {
+  /** A hotkey can pick a unit without the list: the tile follows it. */
+  private syncLastPick() {
     const ghost = this.uiState.ghostStructure;
     const missile = MISSILES.find((entry) => entry.type === ghost);
     if (missile !== undefined) this._lastMissile = missile.type;
+    const antiAir = ANTI_AIR.find((entry) => entry.type === ghost);
+    if (antiAir !== undefined) this._lastAntiAir = antiAir.type;
   }
 
-  private onMissileTileClick(event: Event) {
+  private onPickTileClick(event: Event, list: readonly PickableUnit[]) {
     if (this.suppressNextClick || this.suppressReleaseClick) {
       this.suppressNextClick = false;
       this.suppressReleaseClick = false;
       return;
     }
-    if (this._missilePickerOpen) {
-      this.closeMissilePicker();
-      return;
+    if (this._picker !== null) {
+      const wasSameList = this._picker.list === list;
+      this.closePicker();
+      if (wasSameList) return;
     }
     const tile = (event.currentTarget as HTMLElement).closest(
       ".unit-display-grid > div",
     ) as HTMLElement | null;
     this.dismissPeek();
     this._hoveredUnitTooltip = null;
-    this._missilePickerOpen = true;
-    this._missilePickerAnchor = tile ?? (event.currentTarget as HTMLElement);
+    this._picker = {
+      list,
+      anchor: tile ?? (event.currentTarget as HTMLElement),
+    };
+    this._pickerCenter = null;
     this.requestUpdate();
   }
 
-  private closeMissilePicker() {
-    if (!this._missilePickerOpen) return;
-    this._missilePickerOpen = false;
-    this._missilePickerAnchor = null;
+  private closePicker() {
+    if (this._picker === null) return;
+    this._picker = null;
+    this._pickerCenter = null;
     this.requestUpdate();
   }
 
-  private chooseMissile(missile: Missile) {
-    if (this.buildState(missile.type) !== "ready") return;
-    this._lastMissile = missile.type;
-    this.closeMissilePicker();
-    // Picking the armed missile again would raise the build multiplier, so
-    // only a change re-arms it.
-    if (this.uiState.ghostStructure !== missile.type) {
-      this.inputHandler.setGhostStructure(missile.type, "GUIclick");
+  private choosePick(pick: PickableUnit, list: readonly PickableUnit[]) {
+    if (this.buildState(pick.type) !== "ready") return;
+    if (list === MISSILES) this._lastMissile = pick.type;
+    else this._lastAntiAir = pick.type;
+    this.closePicker();
+    // Picking the armed unit again would raise the build multiplier, so only
+    // a change re-arms it.
+    if (this.uiState.ghostStructure !== pick.type) {
+      this.inputHandler.setGhostStructure(pick.type, "GUIclick");
       this.eventBus?.emit(
-        new ToggleStructureEvent(highlightTypesForUnit(missile.type)),
+        new ToggleStructureEvent(highlightTypesForUnit(pick.type)),
       );
     }
     this.requestUpdate();
   }
 
-  private renderMissilePicker(needs: BuildNeeds) {
-    if (!this._missilePickerOpen) return nothing;
-    const anchor = this._missilePickerAnchor;
-    if (anchor === null || !anchor.isConnected) return nothing;
-    const shown = MISSILES.filter((missile) =>
-      this.isUnitDisplayed(missile.type),
-    );
-    if (shown.length === 0) return nothing;
-    // Placed from the tile's on-screen box, then clamped after the render.
-    const root = this.querySelector<HTMLElement>(".unit-display-root");
+  /** Where the open list hangs off its tile, in the bar's own coordinates. */
+  private pickerPlacement(anchor: HTMLElement) {
     const itemBounds = anchor.getBoundingClientRect();
+    const root = this.querySelector<HTMLElement>(".unit-display-root");
     const rootBounds = root?.getBoundingClientRect();
     const zoom = root?.currentCSSZoom ?? 1;
     let left: number;
@@ -1249,37 +1286,54 @@ export class UnitDisplay extends LitElement implements Controller {
         (itemBounds.top + itemBounds.height / 2 - (rootBounds?.top ?? 0)) /
         zoom;
       placement = "-translate-x-full -translate-y-1/2";
-      this._missilePickerCenter = top;
+      this._pickerCenter = top;
     } else {
       left =
         (itemBounds.left + itemBounds.width / 2 - (rootBounds?.left ?? 0)) /
         zoom;
       top = (itemBounds.top - (rootBounds?.top ?? 0)) / zoom - 4;
       placement = "-translate-x-1/2 -translate-y-full";
-      this._missilePickerCenter = left;
+      this._pickerCenter = left;
     }
+    return { left, top, placement };
+  }
+
+  private renderPicker(needs: BuildNeeds) {
+    const picker = this._picker;
+    if (picker === null) return nothing;
+    if (!picker.anchor.isConnected) return nothing;
+    const shown = picker.list.filter((entry) =>
+      this.isUnitDisplayed(entry.type),
+    );
+    if (shown.length === 0) return nothing;
+    // Placed from the tile's on-screen box, then clamped after the render.
+    const { left, top, placement } = this.pickerPlacement(picker.anchor);
     return html`
       <div
         class="unit-display-picker absolute ${placement} z-[110] flex items-stretch gap-1 rounded-md border border-white/15 bg-black/80 p-1"
         style=${`left: ${left}px; top: ${top}px;`}
         role="menu"
       >
-        ${shown.map((missile) => this.renderMissileChoice(missile, needs))}
+        ${shown.map((entry) =>
+          this.renderPickChoice(entry, picker.list, needs),
+        )}
       </div>
     `;
   }
 
-  private renderMissileChoice(missile: Missile, needs: BuildNeeds) {
-    const state = this.buildState(missile.type, needs);
-    const selected = this.uiState.ghostStructure === missile.type;
-    const hotkey = this.getHotkey(missile.action, missile.fallback);
-    const name = translateText("unit_type." + missile.key);
+  private renderPickChoice(
+    pick: PickableUnit,
+    list: readonly PickableUnit[],
+    needs: BuildNeeds,
+  ) {
+    const state = this.buildState(pick.type, needs);
+    const selected = this.uiState.ghostStructure === pick.type;
+    const hotkey = this.getHotkey(pick.action, pick.fallback);
+    const name = translateText("unit_type." + pick.key);
     const label = [
       name,
-      renderNumber(this.cost(missile.type)),
-      ...(state === "ready"
-        ? []
-        : [this.unbuildableReason(missile.type, state)]),
+      renderNumber(this.cost(pick.type)),
+      ...(state === "ready" ? [] : [this.unbuildableReason(pick.type, state)]),
     ].join(", ");
     return html`
       <div
@@ -1290,13 +1344,13 @@ export class UnitDisplay extends LitElement implements Controller {
         } ${state === "ready" ? "cursor-pointer" : "cursor-not-allowed"}"
         role="menuitem"
         aria-label=${label}
-        data-unit=${missile.key}
+        data-unit=${pick.key}
         data-build-state=${state}
-        title=${translateText("build_menu.desc." + missile.key)}
-        @click=${() => this.chooseMissile(missile)}
+        title=${translateText("build_menu.desc." + pick.key)}
+        @click=${() => this.choosePick(pick, list)}
       >
         <of-icon
-          name=${missile.icon}
+          name=${pick.icon}
           size="20"
           class=${ICON_STATE[state]}
         ></of-icon>
@@ -1309,7 +1363,7 @@ export class UnitDisplay extends LitElement implements Controller {
           }"
         >
           <of-icon name="gold" size="10"></of-icon>
-          ${renderNumber(this.cost(missile.type))}
+          ${renderNumber(this.cost(pick.type))}
         </span>
       </div>
     `;

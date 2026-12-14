@@ -238,6 +238,7 @@
       "warship": "Captures trade ships, destroys ships and boats"
     },
     "missile_pick": "Choose a missile",
+    "anti_air_pick": "Choose an anti-air structure",
     "not_enough_money": "Not enough money",
     "requires": "Requires {unit}",
     "upgrade_amount": "x{amount}",

@@ -117,13 +117,6 @@ const buildTable: BuildItemDisplay[][] = [
       countable: true,
     },
     {
-      unitType: UnitType.EMPDefense,
-      icon: samlauncherIcon,
-      description: "build_menu.desc.emp_defense",
-      key: "unit_type.emp_defense",
-      countable: true,
-    },
-    {
       unitType: UnitType.DefensePost,
       icon: shieldIcon,
       description: "build_menu.desc.defense_post",
@@ -135,6 +128,13 @@ const buildTable: BuildItemDisplay[][] = [
       icon: cityIcon,
       description: "build_menu.desc.city",
       key: "unit_type.city",
+      countable: true,
+    },
+    {
+      unitType: UnitType.EMPDefense,
+      icon: empIcon,
+      description: "build_menu.desc.emp_defense",
+      key: "unit_type.emp_defense",
       countable: true,
     },
     {
